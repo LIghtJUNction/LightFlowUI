@@ -210,13 +210,13 @@ function renderNodeList() {
   });
 
   if (!nodes.length) {
-    els.nodeList.replaceChildren(emptyNode("No nodes"));
+    replaceListItems(els.nodeList, [emptyNode("No nodes")], els.nodeFilter);
     return;
   }
 
   replaceListItems(
     els.nodeList,
-    ...nodes.map((node) => {
+    nodes.map((node) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "node-item";

@@ -41,17 +41,21 @@ function renderPatchList() {
     return button;
   });
 
-  replaceListItems(els.patchList, newButton, ...patchButtons);
+  replaceListItems(els.patchList, [newButton, ...patchButtons]);
 }
 
 async function loadPatch(name) {
-  els.patchDetail.replaceChildren(panel("Patch", [jsonBlock({ loading: name })]));
+  const loading = panel("Patch", [jsonBlock({ loading: name })]);
+  els.patchDetail.replaceChildren(loading);
   try {
     const registered = await apiGet(`/patches/${encodeURIComponent(name)}`);
+    // A newer selection or draft may have replaced this request's loading panel.
+    if (!els.patchDetail.contains(loading)) return;
     state.selectedPatchName = registered.name;
     state.patchDraft = JSON.stringify(registered.patch, null, 2);
     renderPatches();
   } catch (error) {
+    if (!els.patchDetail.contains(loading)) return;
     els.patchDetail.replaceChildren(panel("Patch", [el("pre", {}, error.message)]));
   }
 }
@@ -81,10 +85,10 @@ export function renderPatchDetail() {
     : "";
 
   const result = el("div", { className: "result-block" });
-  const validateButton = el("button", { type: "button" }, "Validate");
-  const useInRunButton = el("button", { type: "button" }, "Use in selected run");
-  const saveButton = el("button", { className: "primary", type: "button" }, "Save");
-  const deleteButton = el("button", { type: "button" }, "Delete");
+  const validateButton = el("button", { type: "button", name: "validate" }, "Validate");
+  const useInRunButton = el("button", { type: "button", name: "use" }, "Use in selected run");
+  const saveButton = el("button", { className: "primary", type: "button", name: "save" }, "Save");
+  const deleteButton = el("button", { type: "button", name: "delete" }, "Delete");
 
   validateButton.addEventListener("click", async () => {
     const workflowId = workflowSelect.value;
@@ -159,20 +163,21 @@ export function renderPatchDetail() {
     });
   });
 
+  const focused = els.patchDetail.querySelector(":focus-visible");
+  const actions = [validateButton, useInRunButton, saveButton, deleteButton];
   els.patchDetail.replaceChildren(
     panel("Patch", [
       callbacks.formField("Name", "Required", nameInput),
       callbacks.formField("Validate against", "Optional", workflowSelect),
       callbacks.formField("Patch JSON", "Serializable workflow patch", patchInput),
-      el("div", { className: "inline-list" }, [
-        validateButton,
-        useInRunButton,
-        saveButton,
-        deleteButton,
-      ]),
+      el("div", { className: "inline-list" }, actions),
       result,
     ]),
   );
+  if (focused) {
+    const controls = [nameInput, workflowSelect, patchInput, ...actions];
+    controls.find((control) => control.name === focused.name)?.focus();
+  }
 }
 
 async function reloadPatchList() {

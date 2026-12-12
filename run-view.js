@@ -17,12 +17,11 @@ export function configureRunView(options) {
 
 export function renderRuns() {
   if (!state.runs.length) {
-    els.runList.replaceChildren(runCatalogSummary(), emptyNode("No runs"));
+    replaceListItems(els.runList, [runCatalogSummary(), emptyNode("No runs")], els.runWorkflowFilter);
     els.runDetail.replaceChildren();
     return;
   }
-  replaceListItems(
-    els.runList,
+  replaceListItems(els.runList, [
     runCatalogSummary(),
     ...state.runs.map((run) => {
       const button = el("button", { className: "run-item", type: "button", value: run.run_id }, [
@@ -40,7 +39,7 @@ export function renderRuns() {
       button.addEventListener("click", () => selectRun(run.run_id));
       return button;
     }),
-  );
+  ]);
   selectRun(state.selectedRunId || state.runs[0].run_id, false);
 }
 
