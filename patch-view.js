@@ -1,6 +1,6 @@
 import { apiDelete, apiGet, apiPost } from "./api-client.js";
 import { els, state } from "./app-state.js";
-import { badge, el, jsonBlock, option, panel } from "./ui-elements.js";
+import { badge, el, jsonBlock, option, panel, replaceListItems } from "./ui-elements.js";
 
 const callbacks = {
   formField: (label, hint, input) => input,
@@ -32,7 +32,7 @@ function renderPatchList() {
   });
 
   const patchButtons = state.patches.map((patch) => {
-    const button = el("button", { className: "run-item", type: "button" }, [
+    const button = el("button", { className: "run-item", type: "button", value: patch.name }, [
       el("strong", {}, patch.name),
       el("small", { className: "muted" }, patch.path || ""),
     ]);
@@ -41,7 +41,7 @@ function renderPatchList() {
     return button;
   });
 
-  els.patchList.replaceChildren(newButton, ...patchButtons);
+  replaceListItems(els.patchList, newButton, ...patchButtons);
 }
 
 async function loadPatch(name) {

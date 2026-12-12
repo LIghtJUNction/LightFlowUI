@@ -1,6 +1,6 @@
 import { apiDelete, apiGet, apiPost } from "./api-client.js";
 import { els, state } from "./app-state.js";
-import { badge, el, emptyNode, jsonBlock, kv, panel, sectionTitle, table } from "./ui-elements.js";
+import { badge, el, emptyNode, jsonBlock, kv, panel, replaceListItems, sectionTitle, table } from "./ui-elements.js";
 
 const callbacks = {
   focusRun: async () => {},
@@ -21,10 +21,11 @@ export function renderRuns() {
     els.runDetail.replaceChildren();
     return;
   }
-  els.runList.replaceChildren(
+  replaceListItems(
+    els.runList,
     runCatalogSummary(),
     ...state.runs.map((run) => {
-      const button = el("button", { className: "run-item", type: "button" }, [
+      const button = el("button", { className: "run-item", type: "button", value: run.run_id }, [
         el("strong", {}, run.run_id),
         el("div", { className: "inline-list" }, [
           badge(run.status === "completed" ? "ok" : "danger", run.status),
