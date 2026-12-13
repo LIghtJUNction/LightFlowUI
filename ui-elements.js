@@ -82,6 +82,17 @@ export function kv(key, value) {
   return el("div", {}, [el("dt", {}, key), el("dd", {}, value)]);
 }
 
+// Preserve keyboard focus across a redraw, even if selection and focus differ.
+export function replaceListItems(list, items, fallback) {
+  const focused = list.querySelector(":scope > button:focus-visible");
+  list.replaceChildren(...items);
+  if (focused) {
+    const buttons = items.filter((item) => item.matches("button"));
+    const match = buttons.find((button) => button.value === focused.value);
+    (match ?? buttons[0] ?? fallback)?.focus();
+  }
+}
+
 export function emptyNode(text) {
   const node = els.emptyTemplate.content.firstElementChild.cloneNode(true);
   node.querySelector("h2").textContent = text;

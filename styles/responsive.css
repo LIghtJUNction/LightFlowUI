@@ -1,3 +1,9 @@
+@media (max-width: 1040px) {
+  .artifact-filter {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 960px) {
   .workspace,
   .detail-grid,
@@ -8,14 +14,13 @@
   .sidebar {
     border-right: 0;
     border-bottom: 1px solid var(--line);
-    max-height: 46vh;
+    max-height: max(46vh, 14rem);
   }
 
   .meta-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .artifact-filter,
   .run-filter,
   .model-filter {
     grid-template-columns: 1fr 1fr;

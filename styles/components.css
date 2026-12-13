@@ -357,6 +357,7 @@ td {
 }
 
 .empty-state {
+  overflow-wrap: anywhere;
   border: 1px dashed var(--line-strong);
   border-radius: 8px;
   padding: 28px;

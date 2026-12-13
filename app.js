@@ -14,6 +14,7 @@ import {
   option,
   panel,
   portList,
+  replaceListItems,
   runtimeList,
   sectionTitle,
   table,
@@ -82,6 +83,12 @@ els.artifactFilterReset.addEventListener("click", () => {
 
 document.querySelectorAll(".tab").forEach((button) => {
   button.addEventListener("click", () => selectTab(button.dataset.tab));
+});
+
+document.addEventListener("focusin", ({ target }) => {
+  if (target.matches(":is(.tab, .node-item, .run-item):focus-visible")) {
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
 });
 
 loadAll();
@@ -203,15 +210,17 @@ function renderNodeList() {
   });
 
   if (!nodes.length) {
-    els.nodeList.replaceChildren(emptyNode("No nodes"));
+    replaceListItems(els.nodeList, [emptyNode("No nodes")], els.nodeFilter);
     return;
   }
 
-  els.nodeList.replaceChildren(
-    ...nodes.map((node) => {
+  replaceListItems(
+    els.nodeList,
+    nodes.map((node) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "node-item";
+      button.value = node.id;
       button.classList.toggle("is-active", node.id === state.selectedNodeId);
       button.addEventListener("click", () => {
         state.selectedNodeId = node.id;

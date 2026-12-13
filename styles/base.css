@@ -89,3 +89,9 @@ textarea {
   resize: vertical;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+
+:is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 1px;
+  scroll-margin: 4px;
+}
